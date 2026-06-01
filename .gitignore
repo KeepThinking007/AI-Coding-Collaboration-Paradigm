@@ -1,0 +1,19 @@
+# Local environment
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Build and cache outputs
+dist/
+build/
+coverage/
+.cache/
+node_modules/
+target/
+__pycache__/
+

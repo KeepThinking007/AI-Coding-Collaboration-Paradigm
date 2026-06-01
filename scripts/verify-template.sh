@@ -1,0 +1,84 @@
+#!/bin/sh
+set -eu
+
+fail() {
+  printf '%s\n' "verify-template: $1" >&2
+  exit 1
+}
+
+require_file() {
+  [ -f "$1" ] || fail "missing required file: $1"
+}
+
+require_text() {
+  file="$1"
+  text="$2"
+  grep -Fq "$text" "$file" || fail "missing text in $file: $text"
+}
+
+required_files='
+README.md
+AGENTS.md
+CONTEXT.md
+CLAUDE.md
+Makefile
+SECURITY.md
+CODEOWNERS
+.cursor/rules/000-use-agents-md.mdc
+.github/copilot-instructions.md
+.github/pull_request_template.md
+.github/workflows/ci.yml
+docs/adoption/agents-quality-guide.md
+docs/adoption/frontend-backend-project.md
+docs/adr/README.md
+docs/adr/0001-agents-md-as-canonical-instruction-source.md
+docs/adr/0002-make-verify-as-validation-contract.md
+docs/governance/branch-protection.md
+scripts/verify-template.sh
+'
+
+for file in $required_files; do
+  require_file "$file"
+done
+
+require_text README.md "AI Coding Collaboration Template"
+require_text README.md "make verify"
+require_text AGENTS.md "AI Coding Collaboration Contract"
+require_text AGENTS.md "Missing Information Policy"
+require_text AGENTS.md "AI Safety Rules"
+require_text AGENTS.md "make verify"
+require_text AGENTS.md "Architecture Reasoning Checklist"
+require_text CONTEXT.md "glossary only"
+require_text CLAUDE.md "@AGENTS.md"
+require_text .cursor/rules/000-use-agents-md.mdc "AGENTS.md"
+require_text .github/copilot-instructions.md "AGENTS.md"
+require_text .github/workflows/ci.yml "make verify"
+require_text docs/adoption/frontend-backend-project.md "frontend/"
+require_text docs/adoption/frontend-backend-project.md "backend/"
+require_text docs/adoption/frontend-backend-project.md "shared/"
+require_text docs/adoption/frontend-backend-project.md "AGENTS.md"
+require_text docs/adoption/frontend-backend-project.md "CODEOWNERS"
+require_text docs/adoption/frontend-backend-project.md "make verify"
+require_text README.md "docs/adoption/frontend-backend-project.md"
+require_text docs/adoption/agents-quality-guide.md "Good AGENTS.md Criteria"
+require_text docs/adoption/agents-quality-guide.md "Directory Responsibilities"
+require_text docs/adoption/agents-quality-guide.md "Public Interfaces"
+require_text docs/adoption/agents-quality-guide.md "Stop Conditions"
+require_text README.md "docs/adoption/agents-quality-guide.md"
+require_text docs/governance/branch-protection.md "Require status checks"
+require_text SECURITY.md "AI-Assisted Development Baseline"
+require_text docs/adr/README.md "hard to reverse"
+
+grep -Eq '^verify:' Makefile || fail "Makefile must define verify target"
+
+if grep -RIn -E '[T]ODO|[F]IXME' README.md AGENTS.md CONTEXT.md CLAUDE.md Makefile SECURITY.md CODEOWNERS .cursor .github docs >/tmp/verify-template-todos.txt 2>/dev/null; then
+  cat /tmp/verify-template-todos.txt >&2
+  fail "template should use explicit placeholders, not task markers"
+fi
+
+if find . -name .DS_Store -print | grep -q .; then
+  find . -name .DS_Store -print >&2
+  fail "remove macOS .DS_Store files before publishing the template"
+fi
+
+printf '%s\n' "Template verification passed."
