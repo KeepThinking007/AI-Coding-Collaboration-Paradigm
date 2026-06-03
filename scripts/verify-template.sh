@@ -42,9 +42,11 @@ for file in $required_files; do
   require_file "$file"
 done
 
-require_text README.md "AI Coding Collaboration Template"
+require_text README.md "AI Coding Collaboration Paradigm"
 require_text README.md "make verify"
 require_text AGENTS.md "AI Coding Collaboration Contract"
+require_text AGENTS.md "AI Coding Collaboration Paradigm"
+require_text AGENTS.md "Adopter Fill-In Workflow"
 require_text AGENTS.md "Missing Information Policy"
 require_text AGENTS.md "AI Safety Rules"
 require_text AGENTS.md "make verify"
@@ -53,7 +55,7 @@ require_text AGENTS.md "Human-Led Task Splitting Protocol"
 require_text AGENTS.md "Recommended Executable Constraints"
 require_text AGENTS.md "Rule Readiness Checklist"
 require_text AGENTS.md "Shared artifact ownership"
-require_text AGENTS.md "V3 Collaboration Gate Protocol"
+require_text AGENTS.md "Collaboration Gate Protocol"
 require_text AGENTS.md "Changed-file allowlist"
 require_text AGENTS.md "Coordination note"
 require_text AGENTS.md "Integration proof"
@@ -65,13 +67,13 @@ require_text CONTEXT.md "Coordination Note"
 require_text CONTEXT.md "Integration Proof"
 require_text CLAUDE.md "@AGENTS.md"
 require_text CLAUDE.md "Architecture Reasoning Protocol"
-require_text CLAUDE.md "V3 Collaboration Gate Protocol"
+require_text CLAUDE.md "Collaboration Gate Protocol"
 require_text .cursor/rules/000-use-agents-md.mdc "AGENTS.md"
 require_text .cursor/rules/000-use-agents-md.mdc "Human-Led Task Splitting Protocol"
-require_text .cursor/rules/000-use-agents-md.mdc "V3 Collaboration Gate Protocol"
+require_text .cursor/rules/000-use-agents-md.mdc "Collaboration Gate Protocol"
 require_text .github/copilot-instructions.md "AGENTS.md"
 require_text .github/copilot-instructions.md "Architecture Reasoning Protocol"
-require_text .github/copilot-instructions.md "V3 Collaboration Gate Protocol"
+require_text .github/copilot-instructions.md "Collaboration Gate Protocol"
 require_text .github/pull_request_template.md "Collaboration Gate"
 require_text .github/pull_request_template.md "Changed-file allowlist"
 require_text .github/pull_request_template.md "Coordination note"
@@ -93,8 +95,9 @@ require_text docs/adoption/agents-quality-guide.md "Strong Structured Rule Crite
 require_text docs/adoption/agents-quality-guide.md "Architecture Reasoning Protocol"
 require_text docs/adoption/agents-quality-guide.md "Task Splitting Protocol"
 require_text docs/adoption/agents-quality-guide.md "Rule Readiness Checklist"
-require_text docs/adoption/agents-quality-guide.md "Local Benchmark Lessons"
-require_text docs/adoption/agents-quality-guide.md "V3 Collaboration Gate Pattern"
+require_text docs/adoption/agents-quality-guide.md "Adoption Constraints"
+require_text docs/adoption/agents-quality-guide.md "Collaboration Gate Pattern"
+require_text docs/adoption/agents-quality-guide.md "AI Coding Collaboration Paradigm Fill-In Checklist"
 require_text docs/adoption/agents-quality-guide.md "Isolated Paradigm Testing"
 require_text docs/adoption/agents-quality-guide.md "changed-file allowlist"
 require_text README.md "docs/adoption/agents-quality-guide.md"
@@ -110,6 +113,11 @@ grep -Eq '^verify:' Makefile || fail "Makefile must define verify target"
 if grep -RIn -E '[T]ODO|[F]IXME' README.md AGENTS.md CONTEXT.md CLAUDE.md Makefile SECURITY.md CODEOWNERS .cursor .github docs >/tmp/verify-template-todos.txt 2>/dev/null; then
   cat /tmp/verify-template-todos.txt >&2
   fail "template should use explicit placeholders, not task markers"
+fi
+
+if grep -RIn -E '\bV[0-9]+\b' README.md AGENTS.md CONTEXT.md CLAUDE.md Makefile SECURITY.md CODEOWNERS .cursor .github docs scripts >/tmp/verify-template-version-tags.txt 2>/dev/null; then
+  cat /tmp/verify-template-version-tags.txt >&2
+  fail "release-facing template docs should use stable paradigm names, not version labels"
 fi
 
 if find . -name .DS_Store -print | grep -q .; then
