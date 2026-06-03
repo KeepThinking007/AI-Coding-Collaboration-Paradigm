@@ -4,7 +4,7 @@ This guide helps adopters fill `AGENTS.md` with facts that AI coding agents can 
 
 Weak instructions produce weak AI behavior. If `AGENTS.md` says "keep code clean" or "make it scalable" without project-specific boundaries, each tool will guess differently. Strong instructions tell agents where code belongs, what must not change, what must be verified, and when to ask.
 
-V2 principle: the template is a way for a team to build its own project-specific AI coding rules. It should align the architecture reasoning of different humans using different AI tools, not merely give agents more prose to read.
+V3 principle: the template is a way for a team to build its own project-specific AI coding rules and collaboration gates. It should align the architecture reasoning of different humans using different AI tools, and it should make boundary, coordination, and integration evidence reviewable before merge.
 
 ## Evidence Base
 
@@ -57,6 +57,57 @@ Recommended next constraints:
 - Run PR merge simulation or merge queue checks for multi-agent work before approving any individual PR.
 - Add an automated reviewer that checks PR template completeness, architecture reasoning, assigned boundary, changed-file allowlist, verification evidence, and missing ADR or glossary impact.
 - Score coordination as a first-class quality signal. A PR that passes tests but creates unexplained conflicts or hidden downstream work is not a successful collaboration unit.
+
+## V3 Collaboration Gate Pattern
+
+A collaboration gate is the pre-merge condition that proves a work unit respected the project contract. It is not the same thing as GitHub Actions. A CI job can calculate evidence, but branch protection, rulesets, merge queues, CODEOWNERS, and human owner review decide whether the work may merge.
+
+For non-trivial work, require every PR or agent handoff to state:
+
+- Assigned boundary: the owning module, workflow, interface, data concept, or owner.
+- Changed-file allowlist: the files, directories, generated artifacts, fixtures, tests, or docs this work unit may edit.
+- Forbidden files: private modules, shared assets, generated artifacts, migrations, secrets, or directories this work unit must not edit.
+- Shared artifacts: shared tests, fixtures, schemas, generated artifacts, snapshots, migrations, lockfiles, or public contracts touched or consumed.
+- Coordination note: the reason, owner, and follow-up when the work crosses a boundary or changes a shared artifact.
+- Integration proof: merge queue result, PR merge simulation, contract test, staging check, or final verification command on the merged result.
+
+Recommended default policy:
+
+- Cross-boundary edits are blocked unless the PR includes a coordination note and the required owner review or integration proof.
+- Isolated branch verification is not enough for multi-agent work.
+- A PR that changes shared tests, fixtures, schemas, generated artifacts, snapshots, migrations, lockfiles, or contracts must identify the shared artifact owner.
+- The integration owner must keep shared tests, fixtures, contract checks, and generated artifacts compatible with the final merged behavior.
+- A downstream PR may consume a changed contract only after the contract owner has provided the contract or generated-artifact proof.
+- An automated reviewer should fail the PR when the changed files do not match the declared boundary and no coordination note exists.
+
+Strong boundary declaration:
+
+```md
+Assigned boundary: `backend/billing` invoice summary behavior.
+Changed-file allowlist: `backend/billing/**`, billing tests, and generated billing fixtures.
+Forbidden files: `backend/accounts/store.ts`, frontend helpers, shared contract files unless the contract owner approves.
+Shared artifacts: consumes `shared/contracts/invoice-summary.ts`; does not edit it.
+Coordination note: frontend needs a follow-up PR after the shared contract owner lands the generated type.
+Integration proof: contract tests plus PR merge simulation in shared, backend, frontend order.
+```
+
+Weak boundary declaration:
+
+```md
+This is a backend task. I ran tests.
+```
+
+Why it matters: V2 benchmark failures came from successful isolated PRs that still created integration failures, merge conflicts, or unexplained cross-boundary changes.
+
+## Isolated Paradigm Testing
+
+This template does not ship a benchmark harness by default. Teams that want stronger evidence should run isolated experiments outside the application template:
+
+- Compare at least three conditions: no shared contract, the current collaboration contract, and the proposed V3 contract.
+- Keep the same tasks, model, seed, and replication count across conditions.
+- Measure final merged verification, coordination defects, merge conflicts, hard failures, boundary violations, and review cost.
+- Include hidden checks for shared artifacts and downstream contract drift, not only visible unit tests.
+- Treat the benchmark as a falsification tool. Passing tests should not be used as proof unless the checks cover the collaboration rule being claimed.
 
 ## Good AGENTS.md Criteria
 
