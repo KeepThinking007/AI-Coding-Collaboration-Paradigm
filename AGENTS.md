@@ -2,9 +2,22 @@
 
 This file is the canonical instruction source for AI coding agents working in this repository. Tool-specific files may adapt to this file, but they must not duplicate or override it without an ADR.
 
-This contract is a strong structured template. Adopters must replace placeholders with project-specific facts so different people using different AI coding tools share the same architecture reasoning, project rules, stop conditions, verification command, and review path.
+This contract implements the AI Coding Collaboration Paradigm as a strong structured template. Adopters must replace placeholders with project-specific facts so different people using different AI coding tools share the same architecture reasoning, project rules, stop conditions, verification command, and review path.
 
-V3 focus: project rules must become collaboration gates. Agents should not only read boundaries; they must declare the task boundary they are using, keep changed files inside it, explain any cross-boundary work, and provide integration proof for split work.
+Paradigm focus: project rules must become collaboration gates. Agents should not only read boundaries; they must declare the task boundary they are using, keep changed files inside it, explain any cross-boundary work, and provide integration proof for split work.
+
+## Adopter Fill-In Workflow
+
+Before using this contract in a real project, replace placeholders with project facts in this order:
+
+1. Project brief: name the project, users, problem, non-goals, target scale, performance targets, security requirements, and future direction.
+2. Architecture boundaries: map top-level directories, ownership rules, allowed dependencies, forbidden dependencies, public interfaces, data ownership, and review ownership.
+3. Project-specific rule model: rewrite durable rules so each one names its scope, decision rule, stop condition, and proof.
+4. Human-led task splitting: define how multi-agent or multi-PR work names the shared goal, PR boundaries, public contract order, shared artifact ownership, conflict risk, review path, and integration proof.
+5. Collaboration gate protocol: define assigned boundary, changed-file allowlist, forbidden files, shared artifacts, coordination note, and integration proof for non-trivial work.
+6. Verification and governance: map `make verify`, CODEOWNERS, branch protection, merge queue or PR merge simulation, automated reviewer checks, and owner reviews to the rules above.
+
+This template is installed but not adopted until these sections contain real project owners, directories, interfaces, commands, and review evidence. Generic phrases such as "backend owns backend code" or "run tests" are not specific enough for reliable AI collaboration.
 
 ## Project Brief
 
@@ -108,7 +121,7 @@ AI agents working on a split task must keep their PR focused on the assigned bou
 
 The integration owner is responsible for shared test, fixture, contract-check, and generated-artifact compatibility with the final merged behavior. Non-integration work units should not edit shared artifacts owned by another boundary; they should use a coordination note to request the required owner follow-up.
 
-## V3 Collaboration Gate Protocol
+## Collaboration Gate Protocol
 
 For non-trivial work, every human-AI work unit must produce a concise boundary declaration before implementation or in the PR description:
 

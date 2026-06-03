@@ -1,10 +1,10 @@
-# AI Coding Collaboration Template
+# AI 编程协作范式 / AI Coding Collaboration Paradigm
 
 一套面向大型项目的 AI 编程协作模板，让使用 Codex、Cursor、Claude Code、GitHub Copilot 等不同工具的开发者和 AI agents 共享同一套工程口径。
 
 A reusable AI coding collaboration template for large projects. It helps developers and AI agents using Codex, Cursor, Claude Code, GitHub Copilot, and related tools work from one shared engineering contract.
 
-V3 focus: this is a strong structured project-rule and collaboration-gate template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task boundary protocol, verification command, collaboration gates, and review path.
+This is a strong structured project-rule and collaboration-gate template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task boundary protocol, verification command, collaboration gates, and review path.
 
 ## 本项目是什么 / What This Is
 
@@ -26,13 +26,15 @@ When multiple people use different AI coding tools on the same large project, ea
 
 This template puts project context, coding rules, architecture boundaries, validation commands, security rules, and pull request governance in predictable places. Agents get clearer boundaries, and CI plus review can block non-compliant changes before merge.
 
-Prior isolated benchmark runs in `test/` showed that a plain document contract is not enough by itself. The V2 template therefore requires stronger project-specific rules: each durable rule should name its scope, decision rule, stop condition, and proof. Non-trivial work should use the same architecture reasoning protocol across tools, and multi-agent work should use a human-led task splitting protocol.
+单纯的说明文档不足以稳定多人 AI 协作。AI 编程协作范式要求每条长期项目规则都能说明 scope、decision rule、stop condition 和 proof；非平凡任务使用同一套架构推理协议，多 agent 工作使用人工主导的任务拆分协议。
+
+A plain document contract is not enough by itself. The AI Coding Collaboration Paradigm requires each durable project rule to name its scope, decision rule, stop condition, and proof. Non-trivial work should use the same architecture reasoning protocol across tools, and multi-agent work should use a human-led task splitting protocol.
 
 External engineering evidence points the same way: delivery quality needs both throughput and stability metrics, pull requests need reviewable boundaries, public interfaces need contract checks, and parallel work needs merge-result validation. In this template, `AGENTS.md` defines the shared reasoning contract; `make verify`, CODEOWNERS, branch protection, merge queue or PR merge simulation, contract tests, and automated reviewer checks turn that contract into enforceable collaboration behavior.
 
-V2 benchmark result: stronger structured prompts improved multi-agent average score but still failed the defined effectiveness threshold because coordination defects and merge conflicts remained high. Treat the template as the rule layer of the paradigm, not the whole control system. Real adoption must connect those rules to executable boundary checks, contract tests, merge-result validation, and reviewer gates.
+把模板复制到项目里只是开始，不等于完成接入。真实采用必须把规则连接到可执行边界检查、契约测试、合并结果验证和 reviewer gate。
 
-V3 response: the template now requires collaboration-gate evidence for non-trivial work. A work unit should declare its task boundary, changed-file allowlist, forbidden files, shared artifacts, coordination note when it crosses a boundary, and integration proof for the merged result. GitHub Actions can run checks for this evidence, but branch protection, rulesets, merge queue, CODEOWNERS, and owner review are what make the checks block merging.
+Copying the template into a project is only the starting point, not adoption. Real adoption must connect the rules to executable boundary checks, contract tests, merge-result validation, and reviewer gates.
 
 ## 适合谁使用 / Who Should Use It
 
@@ -94,7 +96,8 @@ In this template repository, `make verify` checks that the template itself is co
 8. 如果你的项目是前后端分离结构，参考 `docs/adoption/frontend-backend-project.md` 规划业务代码目录和边界。
 9. 用 `AGENTS.md` 的 Rule Readiness Checklist 检查规则是否足够具体，能让不同人和不同 AI 工具做出一致架构判断。
 10. 为非平凡任务启用协作门禁：任务边界、changed-file allowlist、共享产物 owner、coordination note、integration proof。
-11. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
+11. 确认协作门禁已映射到真实 review 或检查：PR 模板、CODEOWNERS、branch protection、merge queue、自动 reviewer 或 `make verify`。
+12. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
 
 1. Copy this repository into your project, or use it as a GitHub template repository.
 2. Replace every bracketed placeholder such as `[PROJECT_NAME]`, `[SECURITY_CONTACT]`, and `[DOMAIN_TERM]`.
@@ -106,7 +109,8 @@ In this template repository, `make verify` checks that the template itself is co
 8. If your project separates frontend and backend code, use `docs/adoption/frontend-backend-project.md` to plan application directories and boundaries.
 9. Use the Rule Readiness Checklist in `AGENTS.md` to confirm the project rules are specific enough for different people and different AI tools to make the same architecture judgment.
 10. Enable collaboration gates for non-trivial work: task boundary, changed-file allowlist, shared artifact owner, coordination note, and integration proof.
-11. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
+11. Confirm collaboration gates map to real review or checks: PR templates, CODEOWNERS, branch protection, merge queue, automated reviewer output, or `make verify`.
+12. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
 
 ## 文件与目录说明 / File And Directory Guide
 
@@ -159,7 +163,9 @@ In this template repository, `make verify` checks that the template itself is co
 
 `AGENTS.md` should be short and specific. Include what an agent must know in every task: project goals, non-goals, directory responsibilities, public interfaces, forbidden dependencies, performance targets, security requirements, verification commands, and cases where it must stop and ask.
 
-V2 rule quality: every durable project rule should identify its scope, decision rule, stop condition, and proof. A rule that cannot name how it is reviewed, checked, or otherwise proven is guidance, not an enforceable collaboration rule.
+规则质量要求：每条长期项目规则都应该说明 scope、decision rule、stop condition 和 proof。无法说明如何 review、check 或证明的规则只是建议，不是可执行协作规则。
+
+Rule quality requirement: every durable project rule should identify its scope, decision rule, stop condition, and proof. A rule that cannot name how it is reviewed, checked, or otherwise proven is guidance, not an enforceable collaboration rule.
 
 模板本身不会自动让 AI 具备架构判断力。采用者必须把真实项目事实写进 `AGENTS.md`，再用架构推理协议、任务拆分协议、`make verify`、CODEOWNERS、branch protection 和 PR review 把这些规则变成治理边界。填写示例见 `docs/adoption/agents-quality-guide.md`。
 
@@ -231,6 +237,8 @@ Before merge:
 - [ ] Enable GitHub Actions.
 - [ ] Configure branch protection or rulesets to require the verify check.
 - [ ] Define the task splitting protocol for multi-agent or multi-PR work.
+- [ ] Define collaboration gate fields for non-trivial work: assigned boundary, changed-file allowlist, forbidden files, shared artifacts, coordination note, and integration proof.
+- [ ] Confirm shared artifacts have owners and cross-boundary edits require coordination notes.
 - [ ] Confirm tool adapters point agents to `AGENTS.md` and the architecture reasoning protocol.
 - [ ] Add ADRs only for durable decisions that meet the ADR policy.
 
