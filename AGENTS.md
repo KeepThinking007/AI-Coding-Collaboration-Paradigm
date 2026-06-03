@@ -4,6 +4,8 @@ This file is the canonical instruction source for AI coding agents working in th
 
 This contract is a strong structured template. Adopters must replace placeholders with project-specific facts so different people using different AI coding tools share the same architecture reasoning, project rules, stop conditions, verification command, and review path.
 
+V3 focus: project rules must become collaboration gates. Agents should not only read boundaries; they must declare the task boundary they are using, keep changed files inside it, explain any cross-boundary work, and provide integration proof for split work.
+
 ## Project Brief
 
 Project name: `[PROJECT_NAME]`
@@ -104,6 +106,21 @@ Before assigning parallel AI work, record:
 
 AI agents working on a split task must keep their PR focused on the assigned boundary and must describe any required downstream changes instead of silently taking ownership of another boundary.
 
+The integration owner is responsible for shared test, fixture, contract-check, and generated-artifact compatibility with the final merged behavior. Non-integration work units should not edit shared artifacts owned by another boundary; they should use a coordination note to request the required owner follow-up.
+
+## V3 Collaboration Gate Protocol
+
+For non-trivial work, every human-AI work unit must produce a concise boundary declaration before implementation or in the PR description:
+
+- Assigned boundary: `[Which module, workflow, public interface, data concept, or owner is responsible for this work?]`
+- Changed-file allowlist: `[Which files, directories, generated artifacts, fixtures, tests, or docs may this work unit edit?]`
+- Forbidden files: `[Which files, directories, private modules, generated artifacts, secrets, migrations, or shared assets must not be edited by this work unit?]`
+- Shared artifacts: `[Which shared tests, fixtures, schemas, generated artifacts, snapshots, migrations, lockfiles, or contracts are touched or consumed?]`
+- Coordination note: `[Required when touching another boundary, changing a shared artifact, creating downstream work, or depending on merge order. Name the reason, owner, and follow-up.]`
+- Integration proof: `[Which merge queue result, PR merge simulation, contract test, staging check, or final verification command proves the merged result?]`
+
+Cross-boundary edits are not automatically forbidden, but they are blocked unless the work unit provides a coordination note and the required owner review or integration proof. A passing isolated branch check is not sufficient integration proof for multi-agent work.
+
 ## Recommended Executable Constraints
 
 This template is tool-neutral, but every adopted project should map important rules to checks where practical:
@@ -112,7 +129,7 @@ This template is tool-neutral, but every adopted project should map important ru
 - Contract tests for public APIs, schemas, events, generated SDKs, shared types, and compatibility promises.
 - Generated-artifact checks for OpenAPI, GraphQL, protobuf, database clients, fixtures, snapshots, SDKs, or docs.
 - Security checks for secrets, dependency risk, auth-sensitive paths, unsafe logging, and prompt-injection-like content.
-- PR checks for `make verify`, CODEOWNERS review, branch protection, merge queue, and required status checks.
+- PR checks for `make verify`, changed-file allowlist compliance, CODEOWNERS review, branch protection, merge queue, and required status checks.
 - Automated reviewer checks for PR template completeness, architecture impact, glossary impact, ADR impact, verification evidence, and security impact.
 - Merge simulation for multi-agent or multi-PR work that touches shared contracts, migrations, or cross-owner interfaces.
 
@@ -178,7 +195,7 @@ Before treating this template as adopted for a real project, confirm:
 - ADR policy is understood and existing ADRs cover hard-to-reverse decisions.
 - `make verify` runs real project checks, including boundary and contract checks where practical.
 - CODEOWNERS, branch protection, required checks, or equivalent review gates are configured.
-- Multi-agent task splitting has a stated owner, merge order, conflict risk, and integration proof.
+- Multi-agent task splitting has a stated owner, changed-file allowlist, shared artifact ownership, merge order, conflict risk, coordination note policy, and integration proof.
 - Tool adapters load this contract and point agents to the Architecture Reasoning Protocol.
 
 If these checks are not true, the template is installed but not yet operational.
@@ -190,6 +207,7 @@ Every pull request should explain:
 - What changed.
 - Why the change fits the project brief and architecture boundaries.
 - Architecture reasoning: boundary, public interface, data ownership, domain language, ADR, security, dependency, and verification impact.
-- Multi-agent coordination impact when the PR is part of split work.
+- Collaboration gate evidence: assigned boundary, changed-file allowlist, forbidden files, shared artifacts, coordination note if needed, and integration proof.
+- Multi-agent coordination impact when the PR is part of split work: merge order, conflict risk, downstream dependencies, and final integration proof.
 - What verification was run.
 - Whether any ADR, glossary update, migration, generated artifact, owner review, or security review is required.

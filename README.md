@@ -4,7 +4,7 @@
 
 A reusable AI coding collaboration template for large projects. It helps developers and AI agents using Codex, Cursor, Claude Code, GitHub Copilot, and related tools work from one shared engineering contract.
 
-V2 focus: this is a strong structured project-rule template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task splitting protocol, verification command, and review path.
+V3 focus: this is a strong structured project-rule and collaboration-gate template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task boundary protocol, verification command, collaboration gates, and review path.
 
 ## 本项目是什么 / What This Is
 
@@ -31,6 +31,8 @@ Prior isolated benchmark runs in `test/` showed that a plain document contract i
 External engineering evidence points the same way: delivery quality needs both throughput and stability metrics, pull requests need reviewable boundaries, public interfaces need contract checks, and parallel work needs merge-result validation. In this template, `AGENTS.md` defines the shared reasoning contract; `make verify`, CODEOWNERS, branch protection, merge queue or PR merge simulation, contract tests, and automated reviewer checks turn that contract into enforceable collaboration behavior.
 
 V2 benchmark result: stronger structured prompts improved multi-agent average score but still failed the defined effectiveness threshold because coordination defects and merge conflicts remained high. Treat the template as the rule layer of the paradigm, not the whole control system. Real adoption must connect those rules to executable boundary checks, contract tests, merge-result validation, and reviewer gates.
+
+V3 response: the template now requires collaboration-gate evidence for non-trivial work. A work unit should declare its task boundary, changed-file allowlist, forbidden files, shared artifacts, coordination note when it crosses a boundary, and integration proof for the merged result. GitHub Actions can run checks for this evidence, but branch protection, rulesets, merge queue, CODEOWNERS, and owner review are what make the checks block merging.
 
 ## 适合谁使用 / Who Should Use It
 
@@ -91,7 +93,8 @@ In this template repository, `make verify` checks that the template itself is co
 7. 在 `CODEOWNERS` 中填写真实 owner，确保关键目录有人类 review。
 8. 如果你的项目是前后端分离结构，参考 `docs/adoption/frontend-backend-project.md` 规划业务代码目录和边界。
 9. 用 `AGENTS.md` 的 Rule Readiness Checklist 检查规则是否足够具体，能让不同人和不同 AI 工具做出一致架构判断。
-10. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
+10. 为非平凡任务启用协作门禁：任务边界、changed-file allowlist、共享产物 owner、coordination note、integration proof。
+11. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
 
 1. Copy this repository into your project, or use it as a GitHub template repository.
 2. Replace every bracketed placeholder such as `[PROJECT_NAME]`, `[SECURITY_CONTACT]`, and `[DOMAIN_TERM]`.
@@ -102,7 +105,8 @@ In this template repository, `make verify` checks that the template itself is co
 7. Replace `CODEOWNERS` with real owners so important areas receive human review.
 8. If your project separates frontend and backend code, use `docs/adoption/frontend-backend-project.md` to plan application directories and boundaries.
 9. Use the Rule Readiness Checklist in `AGENTS.md` to confirm the project rules are specific enough for different people and different AI tools to make the same architecture judgment.
-10. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
+10. Enable collaboration gates for non-trivial work: task boundary, changed-file allowlist, shared artifact owner, coordination note, and integration proof.
+11. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
 
 ## 文件与目录说明 / File And Directory Guide
 

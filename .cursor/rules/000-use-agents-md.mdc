@@ -9,4 +9,6 @@ Read and follow `AGENTS.md` before making changes. It is the canonical AI coding
 
 For non-trivial work, use the Architecture Reasoning Protocol in `AGENTS.md`. If multiple agents or PRs are involved, follow the Human-Led Task Splitting Protocol.
 
+For non-trivial or multi-agent work, include the V3 Collaboration Gate Protocol evidence from `AGENTS.md`: assigned boundary, changed-file allowlist, coordination note when needed, and integration proof.
+
 Do not duplicate the full project rules in Cursor rules. If a Cursor-specific rule is required, keep it short and ensure it does not conflict with `AGENTS.md`.
