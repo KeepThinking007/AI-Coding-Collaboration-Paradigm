@@ -33,6 +33,7 @@ docs/adoption/frontend-backend-project.md
 docs/adr/README.md
 docs/adr/0001-agents-md-as-canonical-instruction-source.md
 docs/adr/0002-make-verify-as-validation-contract.md
+docs/adr/0003-strong-structured-project-rules.md
 docs/governance/branch-protection.md
 scripts/verify-template.sh
 '
@@ -47,11 +48,18 @@ require_text AGENTS.md "AI Coding Collaboration Contract"
 require_text AGENTS.md "Missing Information Policy"
 require_text AGENTS.md "AI Safety Rules"
 require_text AGENTS.md "make verify"
-require_text AGENTS.md "Architecture Reasoning Checklist"
+require_text AGENTS.md "Architecture Reasoning Protocol"
+require_text AGENTS.md "Human-Led Task Splitting Protocol"
+require_text AGENTS.md "Recommended Executable Constraints"
+require_text AGENTS.md "Rule Readiness Checklist"
+require_text AGENTS.md "Shared artifact ownership"
 require_text CONTEXT.md "glossary only"
 require_text CLAUDE.md "@AGENTS.md"
+require_text CLAUDE.md "Architecture Reasoning Protocol"
 require_text .cursor/rules/000-use-agents-md.mdc "AGENTS.md"
+require_text .cursor/rules/000-use-agents-md.mdc "Human-Led Task Splitting Protocol"
 require_text .github/copilot-instructions.md "AGENTS.md"
+require_text .github/copilot-instructions.md "Architecture Reasoning Protocol"
 require_text .github/workflows/ci.yml "make verify"
 require_text docs/adoption/frontend-backend-project.md "frontend/"
 require_text docs/adoption/frontend-backend-project.md "backend/"
@@ -59,15 +67,22 @@ require_text docs/adoption/frontend-backend-project.md "shared/"
 require_text docs/adoption/frontend-backend-project.md "AGENTS.md"
 require_text docs/adoption/frontend-backend-project.md "CODEOWNERS"
 require_text docs/adoption/frontend-backend-project.md "make verify"
+require_text docs/adoption/frontend-backend-project.md "Multi-Agent Task Splitting"
 require_text README.md "docs/adoption/frontend-backend-project.md"
 require_text docs/adoption/agents-quality-guide.md "Good AGENTS.md Criteria"
 require_text docs/adoption/agents-quality-guide.md "Directory Responsibilities"
 require_text docs/adoption/agents-quality-guide.md "Public Interfaces"
 require_text docs/adoption/agents-quality-guide.md "Stop Conditions"
+require_text docs/adoption/agents-quality-guide.md "Strong Structured Rule Criteria"
+require_text docs/adoption/agents-quality-guide.md "Architecture Reasoning Protocol"
+require_text docs/adoption/agents-quality-guide.md "Task Splitting Protocol"
+require_text docs/adoption/agents-quality-guide.md "Rule Readiness Checklist"
+require_text docs/adoption/agents-quality-guide.md "Local Benchmark Lessons"
 require_text README.md "docs/adoption/agents-quality-guide.md"
 require_text docs/governance/branch-protection.md "Require status checks"
 require_text SECURITY.md "AI-Assisted Development Baseline"
 require_text docs/adr/README.md "hard to reverse"
+require_text docs/adr/0003-strong-structured-project-rules.md "strong structured rule template"
 
 grep -Eq '^verify:' Makefile || fail "Makefile must define verify target"
 
