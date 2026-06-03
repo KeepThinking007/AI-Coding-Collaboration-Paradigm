@@ -4,6 +4,8 @@
 
 A reusable AI coding collaboration template for large projects. It helps developers and AI agents using Codex, Cursor, Claude Code, GitHub Copilot, and related tools work from one shared engineering contract.
 
+这是一套强结构的项目规则与协作门禁模板。它不预设某一种通用架构，而是帮助团队写出自己的项目级 AI 编程规则，让不同人、不同 AI 工具共享同一套架构推理、领域语言、停止条件、任务边界协议、验证命令、协作门禁和 review 路径。
+
 This is a strong structured project-rule and collaboration-gate template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task boundary protocol, verification command, collaboration gates, and review path.
 
 ## 本项目是什么 / What This Is
@@ -29,6 +31,8 @@ This template puts project context, coding rules, architecture boundaries, valid
 单纯的说明文档不足以稳定多人 AI 协作。AI 编程协作范式要求每条长期项目规则都能说明 scope、decision rule、stop condition 和 proof；非平凡任务使用同一套架构推理协议，多 agent 工作使用人工主导的任务拆分协议。
 
 A plain document contract is not enough by itself. The AI Coding Collaboration Paradigm requires each durable project rule to name its scope, decision rule, stop condition, and proof. Non-trivial work should use the same architecture reasoning protocol across tools, and multi-agent work should use a human-led task splitting protocol.
+
+外部工程实践也指向同一个结论：交付质量需要同时衡量吞吐和稳定性，PR 需要可 review 的边界，公共接口需要契约检查，并行工作需要验证合并后的结果。在这套模板中，`AGENTS.md` 定义共享推理契约；`make verify`、CODEOWNERS、branch protection、merge queue 或 PR merge simulation、契约测试和自动 reviewer 检查把这份契约变成可执行的协作行为。
 
 External engineering evidence points the same way: delivery quality needs both throughput and stability metrics, pull requests need reviewable boundaries, public interfaces need contract checks, and parallel work needs merge-result validation. In this template, `AGENTS.md` defines the shared reasoning contract; `make verify`, CODEOWNERS, branch protection, merge queue or PR merge simulation, contract tests, and automated reviewer checks turn that contract into enforceable collaboration behavior.
 
@@ -62,9 +66,9 @@ Core principle: `AGENTS.md` is the single source of truth for AI collaboration.
 
 其他工具文件只做适配，不复制完整规则：
 
-- `CLAUDE.md` imports `AGENTS.md` for Claude Code.
-- `.cursor/rules/000-use-agents-md.mdc` points Cursor to `AGENTS.md`.
-- `.github/copilot-instructions.md` points GitHub Copilot to `AGENTS.md`.
+- `CLAUDE.md` 通过 `@AGENTS.md` 让 Claude Code 读取主契约。
+- `.cursor/rules/000-use-agents-md.mdc` 指向 `AGENTS.md`，让 Cursor 使用同一套规则。
+- `.github/copilot-instructions.md` 指向 `AGENTS.md`，让 GitHub Copilot 使用同一套规则。
 
 Tool-specific files are adapters, not competing rulebooks:
 
@@ -183,10 +187,10 @@ The template does not automatically give AI architectural judgment. Adopters mus
 
 默认支持：
 
-- Codex and other agents that read `AGENTS.md`.
-- Claude Code through `CLAUDE.md` importing `AGENTS.md`.
-- Cursor through `.cursor/rules/000-use-agents-md.mdc`.
-- GitHub Copilot through `.github/copilot-instructions.md`.
+- Codex 和其他读取 `AGENTS.md` 的 agents。
+- Claude Code 通过 `CLAUDE.md` 导入 `AGENTS.md`。
+- Cursor 通过 `.cursor/rules/000-use-agents-md.mdc` 读取规则。
+- GitHub Copilot 通过 `.github/copilot-instructions.md` 读取规则。
 
 Supported by default:
 
@@ -225,6 +229,23 @@ Before merge:
 
 ## 配置检查清单 / Customization Checklist
 
+- [ ] 替换 `AGENTS.md` 中的 `[PROJECT_NAME]`。
+- [ ] 填写项目目的、问题、非目标、用户、规模、性能和安全要求。
+- [ ] 定义顶层目录职责和禁止依赖。
+- [ ] 阅读 `docs/adoption/agents-quality-guide.md`，确认 `AGENTS.md` 足够具体，能让两个 agents 做出相同架构判断。
+- [ ] 在 `CONTEXT.md` 填写真实领域术语。
+- [ ] 替换 `CODEOWNERS` 中的 `@OWNER_HANDLE`。
+- [ ] 替换 `SECURITY.md` 中的 `[SECURITY_CONTACT]`。
+- [ ] 将 `make verify` 映射到真实项目检查。
+- [ ] 为重要规则添加可执行边界检查、契约测试、生成物一致性检查，或明确需要的人类 review 证据。
+- [ ] 启用 GitHub Actions。
+- [ ] 配置 branch protection 或 rulesets，要求 verify check 通过。
+- [ ] 定义 multi-agent 或 multi-PR 工作的任务拆分协议。
+- [ ] 定义非平凡工作的协作门禁字段：assigned boundary、changed-file allowlist、forbidden files、shared artifacts、coordination note 和 integration proof。
+- [ ] 确认共享产物有 owner，跨边界编辑需要 coordination note。
+- [ ] 确认工具适配器都指向 `AGENTS.md` 和 architecture reasoning protocol。
+- [ ] 只有当决策符合 ADR 政策时，才添加 ADR。
+
 - [ ] Replace `[PROJECT_NAME]` in `AGENTS.md`.
 - [ ] Fill project purpose, problem, non-goals, users, scale, performance, and security requirements.
 - [ ] Define top-level directory responsibilities and forbidden dependencies.
@@ -248,6 +269,8 @@ Before merge:
 
 Prefer this:
 
+中文语义：搜索 API 在 1000 并发用户下 p95 响应时间必须不超过 300 ms。
+
 ```md
 The API must return search results within 300 ms at p95 for 1,000 concurrent users.
 ```
@@ -255,6 +278,8 @@ The API must return search results within 300 ms at p95 for 1,000 concurrent use
 避免这样写：
 
 Avoid this:
+
+中文语义：API 应该快速且可扩展。
 
 ```md
 The API should be fast and scalable.
