@@ -194,3 +194,14 @@ For a typical AI-assisted change:
 
 This is how the template turns AI-generated code into governed collaboration instead of unbounded code generation.
 
+## Multi-Agent Task Splitting
+
+For parallel AI work across frontend, backend, and shared contracts, humans should define the split before agents start:
+
+- The shared-contract PR owns schema, generated types, and compatibility notes.
+- The backend PR owns API behavior, persistence, auth, jobs, and backend tests.
+- The frontend PR owns UI behavior, client state, and frontend tests.
+- Merge order should put shared contract changes before producers and consumers when compatibility requires it.
+- Integration proof should include `make verify` on the final merged result and contract tests when public interfaces change.
+
+Do not let each agent independently decide the cross-boundary contract. That produces local PRs that may pass in isolation but fail when merged.

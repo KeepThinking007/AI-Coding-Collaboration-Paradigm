@@ -4,6 +4,8 @@
 
 A reusable AI coding collaboration template for large projects. It helps developers and AI agents using Codex, Cursor, Claude Code, GitHub Copilot, and related tools work from one shared engineering contract.
 
+V2 focus: this is a strong structured project-rule template. Its job is not to prescribe one universal architecture. Its job is to help each team write its own project-specific AI coding rules so different humans and different AI tools use the same architecture reasoning, domain language, stop conditions, task splitting protocol, verification command, and review path.
+
 ## 本项目是什么 / What This Is
 
 本仓库不是某个具体业务项目，也不是某个技术栈脚手架。它是一套可复制到任意项目中的协作范式模板，用来规定 AI 在项目中如何理解目标、遵守架构边界、生成代码、验证结果、提交 PR，并接受 CI 和人工 review 的约束。
@@ -23,6 +25,12 @@ When multiple people use different AI coding tools on the same large project, ea
 这套模板把项目上下文、编码规则、架构边界、验证命令、安全要求和 PR 治理放到清晰的位置，让 AI 在边界内工作，也让人类 review 和 CI 能把不符合规范的改动挡在合并前。
 
 This template puts project context, coding rules, architecture boundaries, validation commands, security rules, and pull request governance in predictable places. Agents get clearer boundaries, and CI plus review can block non-compliant changes before merge.
+
+Prior isolated benchmark runs in `test/` showed that a plain document contract is not enough by itself. The V2 template therefore requires stronger project-specific rules: each durable rule should name its scope, decision rule, stop condition, and proof. Non-trivial work should use the same architecture reasoning protocol across tools, and multi-agent work should use a human-led task splitting protocol.
+
+External engineering evidence points the same way: delivery quality needs both throughput and stability metrics, pull requests need reviewable boundaries, public interfaces need contract checks, and parallel work needs merge-result validation. In this template, `AGENTS.md` defines the shared reasoning contract; `make verify`, CODEOWNERS, branch protection, merge queue or PR merge simulation, contract tests, and automated reviewer checks turn that contract into enforceable collaboration behavior.
+
+V2 benchmark result: stronger structured prompts improved multi-agent average score but still failed the defined effectiveness threshold because coordination defects and merge conflicts remained high. Treat the template as the rule layer of the paradigm, not the whole control system. Real adoption must connect those rules to executable boundary checks, contract tests, merge-result validation, and reviewer gates.
 
 ## 适合谁使用 / Who Should Use It
 
@@ -78,21 +86,23 @@ In this template repository, `make verify` checks that the template itself is co
 2. 替换所有方括号占位符，例如 `[PROJECT_NAME]`、`[SECURITY_CONTACT]`、`[DOMAIN_TERM]`。
 3. 在 `AGENTS.md` 填写压缩但具体的项目简报、架构边界、编码规则、安全要求和验证要求；填写质量参考 `docs/adoption/agents-quality-guide.md`。
 4. 在 `CONTEXT.md` 填写项目领域术语，只写业务语言，不写实现细节。
-5. 在 `Makefile` 中让 `make verify` 调用你的真实项目检查。
+5. 在 `Makefile` 中让 `make verify` 调用你的真实项目检查，包括可行的边界检查、契约测试和生成物一致性检查。
 6. 在 GitHub 中配置 branch protection 或 rulesets，让 `make verify` 对应的 CI check 成为必需状态检查。
 7. 在 `CODEOWNERS` 中填写真实 owner，确保关键目录有人类 review。
 8. 如果你的项目是前后端分离结构，参考 `docs/adoption/frontend-backend-project.md` 规划业务代码目录和边界。
-9. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
+9. 用 `AGENTS.md` 的 Rule Readiness Checklist 检查规则是否足够具体，能让不同人和不同 AI 工具做出一致架构判断。
+10. 只有当决策重大、难逆转且有真实权衡时，才在 `docs/adr/` 添加 ADR。
 
 1. Copy this repository into your project, or use it as a GitHub template repository.
 2. Replace every bracketed placeholder such as `[PROJECT_NAME]`, `[SECURITY_CONTACT]`, and `[DOMAIN_TERM]`.
 3. Fill `AGENTS.md` with a compressed but concrete project brief, architecture boundaries, coding rules, security requirements, and verification requirements; use `docs/adoption/agents-quality-guide.md` as the quality guide.
 4. Fill `CONTEXT.md` with project domain language only. Do not put implementation details there.
-5. Make `make verify` in `Makefile` run the real checks for your project.
+5. Make `make verify` in `Makefile` run the real checks for your project, including practical boundary checks, contract tests, and generated-artifact consistency checks.
 6. Configure GitHub branch protection or rulesets so the CI check for `make verify` is required.
 7. Replace `CODEOWNERS` with real owners so important areas receive human review.
 8. If your project separates frontend and backend code, use `docs/adoption/frontend-backend-project.md` to plan application directories and boundaries.
-9. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
+9. Use the Rule Readiness Checklist in `AGENTS.md` to confirm the project rules are specific enough for different people and different AI tools to make the same architecture judgment.
+10. Add ADRs under `docs/adr/` only for decisions that are important, hard to reverse, and based on real trade-offs.
 
 ## 文件与目录说明 / File And Directory Guide
 
@@ -145,9 +155,11 @@ In this template repository, `make verify` checks that the template itself is co
 
 `AGENTS.md` should be short and specific. Include what an agent must know in every task: project goals, non-goals, directory responsibilities, public interfaces, forbidden dependencies, performance targets, security requirements, verification commands, and cases where it must stop and ask.
 
-模板本身不会自动让 AI 具备架构判断力。采用者必须把真实项目事实写进 `AGENTS.md`，再用 `make verify`、CODEOWNERS、branch protection 和 PR review 把这些规则变成治理边界。填写示例见 `docs/adoption/agents-quality-guide.md`。
+V2 rule quality: every durable project rule should identify its scope, decision rule, stop condition, and proof. A rule that cannot name how it is reviewed, checked, or otherwise proven is guidance, not an enforceable collaboration rule.
 
-The template does not automatically give AI architectural judgment. Adopters must put real project facts into `AGENTS.md`, then use `make verify`, CODEOWNERS, branch protection, and PR review to turn those rules into governance boundaries. See `docs/adoption/agents-quality-guide.md` for examples.
+模板本身不会自动让 AI 具备架构判断力。采用者必须把真实项目事实写进 `AGENTS.md`，再用架构推理协议、任务拆分协议、`make verify`、CODEOWNERS、branch protection 和 PR review 把这些规则变成治理边界。填写示例见 `docs/adoption/agents-quality-guide.md`。
+
+The template does not automatically give AI architectural judgment. Adopters must put real project facts into `AGENTS.md`, then use the architecture reasoning protocol, task splitting protocol, `make verify`, CODEOWNERS, branch protection, and PR review to turn those rules into governance boundaries. See `docs/adoption/agents-quality-guide.md` for examples.
 
 `CONTEXT.md` 只写领域词汇。例如在一个电商项目中，`Order`、`Invoice`、`Customer` 这类词属于这里；数据库表、HTTP handler、缓存策略不属于这里。
 
@@ -190,14 +202,14 @@ make verify
 PR 合并前应满足：
 
 - `make verify` 对应的 CI check 通过。
-- PR 模板中说明了变更、验证、架构影响、术语影响、ADR 影响和安全影响。
+- PR 模板中说明了变更、验证、架构推理、术语影响、ADR 影响、安全影响和多人协作影响。
 - CODEOWNERS 要求的 owner 已 review。
 - 变更没有绕过 `AGENTS.md`、`CONTEXT.md`、ADR 或安全基线。
 
 Before merge:
 
 - The CI check for `make verify` must pass.
-- The pull request template should explain the change, verification, architecture impact, glossary impact, ADR impact, and security impact.
+- The pull request template should explain the change, verification, architecture reasoning, glossary impact, ADR impact, security impact, and multi-agent coordination impact.
 - Required CODEOWNERS should review the change.
 - The change must not bypass `AGENTS.md`, `CONTEXT.md`, ADRs, or the security baseline.
 
@@ -211,8 +223,11 @@ Before merge:
 - [ ] Replace `@OWNER_HANDLE` in `CODEOWNERS`.
 - [ ] Replace `[SECURITY_CONTACT]` in `SECURITY.md`.
 - [ ] Map `make verify` to the real project checks.
+- [ ] Add practical boundary checks, contract tests, generated-artifact checks, or required human review evidence for important rules.
 - [ ] Enable GitHub Actions.
 - [ ] Configure branch protection or rulesets to require the verify check.
+- [ ] Define the task splitting protocol for multi-agent or multi-PR work.
+- [ ] Confirm tool adapters point agents to `AGENTS.md` and the architecture reasoning protocol.
 - [ ] Add ADRs only for durable decisions that meet the ADR policy.
 
 ## 填写质量示例 / Example Requirement Quality
